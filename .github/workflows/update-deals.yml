@@ -1,0 +1,36 @@
+name: update-deals
+
+# 羊毛雷达自动刷新：每天北京时间 00:10（Epic 每日免费换款后）和 12:10 各抓一次，
+# 有变化才提交 deals.json，GitHub Pages 随即重新部署。手动也能在 Actions 页触发。
+on:
+  schedule:
+    - cron: "10 16 * * *" # 00:10 Asia/Shanghai
+    - cron: "10 4 * * *" # 12:10 Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch deals
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 fetch.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet deals.json; then
+            echo "deals.json 无变化，不提交"
+            exit 0
+          fi
+          git config user.name "deal-spotting-radar-bot"
+          git config user.email "actions@github.com"
+          git add deals.json
+          git commit -m "auto: refresh deals $(date -u +%F)"
+          git push
