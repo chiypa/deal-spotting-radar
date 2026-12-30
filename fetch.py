@@ -5,7 +5,7 @@
 纪律：违法/积分攒流量/绑卡付费冒充免费 一律过滤；人工条目优先，自动条目只补新。
 用法：python3 fetch.py [--dry-run]
 """
-import json, re, sys, urllib.request, xml.etree.ElementTree as ET
+import json, os, re, sys, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -16,7 +16,11 @@ UA = {"User-Agent": "DealSpottingRadar/0.4 (+https://github.com/chiypa/deal-spot
 BLOCK = ["积分", "签到攒", "破解", "盗版", "刷量", "接码平台", "黑卡", "cc号"]
 
 def get(url, timeout=25):
-    req = urllib.request.Request(url, headers=UA)
+    headers = dict(UA)
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and "api.github.com" in url:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
@@ -33,7 +37,7 @@ def fetch_epic():
             upcoming = (e.get("promotions") or {}).get("upcomingPromotionalOffers") or []
             slug = e.get("productSlug") or (e.get("catalogNs", {}).get("mappings") or [{}])[0].get("pageSlug")
             if not slug: continue
-            for group, cat, status in [(promos, "今日可领", "自动抓取，未领"), (upcoming, "即将过期", "即将开始")]:
+            for group, cat, status in [(promos, "今日可领", "可领取"), (upcoming, "即将过期", "即将开始")]:
                 for g in group:
                     for o in g.get("promotionalOffers", []):
                         if o.get("discountSetting", {}).get("discountPercentage") != 0: continue
@@ -104,7 +108,27 @@ def main():
     for d in fetched:
         if d["id"] in seen or d["url"] in seen or blocked(d["name"] + d["desc"]): continue
         seen.add(d["id"]); added.append(d)
-    deals = manual + added
+    # 某个源本次一条都没抓到（接口限流/宕机）时，保留它上次的条目，别把站抓空；
+    # 已过期的旧自动条目不保留。源恢复后新条目会自然替换。
+    live_sources = {d["source"] for d in fetched}
+    kept = []
+    for d in old["deals"]:
+        if not d.get("source") or d["source"] in live_sources: continue
+        if d["id"] in seen: continue
+        dl = d.get("deadline")
+        if dl:
+            try:
+                if datetime.fromisoformat(dl) < NOW: continue
+            except ValueError:
+                pass
+        seen.add(d["id"]); kept.append(d)
+        print(f"[keep] {d['source']} 本次无数据，保留旧条目 {d['name']}", file=sys.stderr)
+    deals = manual + added + kept
+    # 内容没变（忽略抓取时间戳）就不写文件，避免定时任务天天空提交
+    def strip(ds): return [{k: v for k, v in d.items() if k != "fetched_at"} for d in ds]
+    if strip(deals) == strip(old["deals"]):
+        print(f"内容无变化（{len(deals)} 条），不写入")
+        return
     result = {"updated_at": NOW.isoformat(), "note": old.get("note", ""), "deals": deals}
     print(f"人工 {len(manual)} + 自动新增 {len(added)} = {len(deals)} 条")
     for d in added: print(f"  + [{d['source']}] {d['name']} 截止 {d['deadline']}")
