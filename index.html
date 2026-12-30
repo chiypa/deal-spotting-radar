@@ -51,9 +51,10 @@ footer a{color:var(--acc);text-decoration:none}
 <body>
 <header>
   <h1>🛰️ Deal-Spotting <span>Radar</span> · 羊毛雷达</h1>
-  <div class="sub">全品类免费资源，只收真免费：免绑卡优先，积分攒流量类、违法内容一律不收。<span id="updated"></span> <span id="expiredInfo"></span></div>
+  <div class="sub">全品类免费+低成本，只收真免费/明码低价：免绑卡优先，积分攒流量类、违法内容一律不收。<span id="updated"></span> <span id="expiredInfo"></span></div>
   <div class="bar">
     <input id="q" placeholder="搜索：Epic / Photon / eSIM…">
+    <select id="cost"><option value="">免费+低成本</option><option value="免费">只看免费</option><option value="低成本">只看低成本</option></select>
     <select id="kind"><option value="">全部品类</option></select>
     <select id="grade"><option value="">全部分级</option><option>S</option><option>A</option><option>B</option><option>C</option></select>
     <label style="align-self:center;font-size:13px;color:var(--mut)"><input type="checkbox" id="showExpired" style="flex:none;min-width:0"> 显示已过期</label>
@@ -94,7 +95,7 @@ function cdText(d){
 }
 function render(){
   const q=document.getElementById("q").value.trim().toLowerCase();
-  const g=document.getElementById("grade").value, cf=document.getElementById("card").value, kf=document.getElementById("kind").value;
+  const g=document.getElementById("grade").value, cf=document.getElementById("card").value, kf=document.getElementById("kind").value, costf=document.getElementById("cost").value;
   const now=Date.now();
   const expiredCount=DEALS.filter(d=>d.deadline&&new Date(d.deadline)<=now).length;
   document.getElementById("expiredInfo").textContent=expiredCount?("· 已自动隐藏过期 "+expiredCount+" 条"):"";
@@ -102,8 +103,9 @@ function render(){
   const list=DEALS.filter(d=>
     (showExpired||!d.deadline||new Date(d.deadline)>now)&&
     (cat==="全部"||(cat==="收藏"?store.fav[d.id]:d.cat===cat))&&
-    (!q||(d.name+d.desc+(d.kind||"")).toLowerCase().includes(q))&&
+    (!q||(d.name+d.desc+(d.kind||"")+(d.price||"")).toLowerCase().includes(q))&&
     (!kf||d.kind===kf)&&
+    (!costf||(d.cost||"免费")===costf)&&
     (!g||d.grade===g)&&
     (!cf||(cf==="yes")===d.card)
   );
@@ -118,6 +120,7 @@ function render(){
         <span class="flag ${d.realname?"yes":"no"}">${d.realname?"需实名":"免实名"}</span>
         <span class="flag">${d.kind||""}</span>
         <span class="flag">${d.region}</span>
+        <span class="flag ${(d.cost==="低成本")?"yes":"no"}">${d.price||d.cost||"免费"}</span>
       </div>
       ${d.deadline?`<div class="cd" data-dl="${d.deadline}">${cdText(d.deadline)}</div>`:""}
       <div class="actions">
@@ -129,7 +132,7 @@ function render(){
     grid.appendChild(el);
   });
 }
-["q","kind","grade","card","showExpired"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+["q","kind","grade","card","cost","showExpired"].forEach(id=>document.getElementById(id).addEventListener("input",render));
 setInterval(()=>document.querySelectorAll(".cd").forEach(e=>{e.textContent=cdText(e.dataset.dl);e.classList.toggle("dead",e.textContent.includes("已过期"))}),1000);
 loadDeals();
 setInterval(loadDeals,5*60*1000);
