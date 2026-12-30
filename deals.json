@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T15:30:00+08:00",
+  "updated_at": "2026-12-30T15:31:30.434365+08:00",
   "note": "全品类免费资源，只收真免费，违法内容不收；积分攒流量类不收",
   "deals": [
     {
@@ -351,6 +351,38 @@
       "region": "需Google账号",
       "desc": "Google AI Plus，Veo 3.1 Fast每次20积分。积分花前先确认，参考视频上传不被接受，别猜动作烧积分。",
       "url": "https://flow.google.com"
+    },
+    {
+      "id": "epic-auto-[]",
+      "name": "Epic 免费《Mystery Game 15 - Holiday Sale 2026》",
+      "grade": "S",
+      "cat": "即将过期",
+      "status": "即将开始",
+      "deadline": "2026-12-31T16:00:00.000+00:00",
+      "card": false,
+      "realname": false,
+      "region": "国区可领",
+      "desc": "Mystery Game 15 - Holiday Sale 2026",
+      "url": "https://store.epicgames.com/p/[]",
+      "kind": "游戏",
+      "source": "Epic API",
+      "fetched_at": "2026-12-30T15:31:30.434365+08:00"
+    },
+    {
+      "id": "gh-luobinger-perkradar",
+      "name": "luobinger/PerkRadar v0.1.0 发布",
+      "grade": "C",
+      "cat": "永久免费",
+      "status": "自动抓取",
+      "deadline": null,
+      "card": false,
+      "realname": false,
+      "region": "全球",
+      "desc": "PerkRadar v0.1.0",
+      "url": "https://github.com/luobinger/PerkRadar/releases/tag/v0.1.0",
+      "kind": "AI工具",
+      "source": "GitHub Release",
+      "fetched_at": "2026-12-30T15:31:30.434365+08:00"
     }
   ]
 }
