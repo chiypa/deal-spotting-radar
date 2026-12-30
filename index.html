@@ -43,6 +43,7 @@ footer{max-width:1100px;margin:auto;padding:0 20px 30px;color:var(--mut);font-si
   <div class="sub">全品类免费资源，只收真免费：免绑卡优先，积分攒流量类、违法内容一律不收。<span id="updated"></span> <span id="expiredInfo"></span></div>
   <div class="bar">
     <input id="q" placeholder="搜索：Epic / Photon / eSIM…">
+    <select id="kind"><option value="">全部品类</option></select>
     <select id="grade"><option value="">全部分级</option><option>S</option><option>A</option><option>B</option><option>C</option></select>
     <label style="align-self:center;font-size:13px;color:var(--mut)"><input type="checkbox" id="showExpired" style="flex:none;min-width:0"> 显示已过期</label>
     <select id="card"><option value="">绑卡不限</option><option value="no">免绑卡</option><option value="yes">需绑卡</option></select>
@@ -60,6 +61,9 @@ async function loadDeals(){
     if(!r.ok)throw new Error(r.status);
     const data=await r.json();
     DEALS=Array.isArray(data)?data:(data.deals||[]);
+    const ks=[...new Set(DEALS.map(d=>d.kind).filter(Boolean))];
+    const ksel=document.getElementById("kind"),cur=ksel.value;
+    ksel.innerHTML='<option value="">全部品类</option>'+ks.map(k=>`<option${k===cur?" selected":""}>${k}</option>`).join("");
     document.getElementById("updated").textContent=data.updated_at?("数据更新于 "+data.updated_at.replace("T"," ").slice(0,16)):"";
   }catch(e){document.getElementById("grid").innerHTML='<div class="empty">数据加载失败，请刷新重试（本地双击打开时浏览器可能拦截 deals.json，请用服务器地址访问）</div>';return;}
   render();
@@ -79,7 +83,7 @@ function cdText(d){
 }
 function render(){
   const q=document.getElementById("q").value.trim().toLowerCase();
-  const g=document.getElementById("grade").value, cf=document.getElementById("card").value;
+  const g=document.getElementById("grade").value, cf=document.getElementById("card").value, kf=document.getElementById("kind").value;
   const now=Date.now();
   const expiredCount=DEALS.filter(d=>d.deadline&&new Date(d.deadline)<=now).length;
   document.getElementById("expiredInfo").textContent=expiredCount?("· 已自动隐藏过期 "+expiredCount+" 条"):"";
@@ -87,7 +91,8 @@ function render(){
   const list=DEALS.filter(d=>
     (showExpired||!d.deadline||new Date(d.deadline)>now)&&
     (cat==="全部"||(cat==="收藏"?store.fav[d.id]:d.cat===cat))&&
-    (!q||(d.name+d.desc).toLowerCase().includes(q))&&
+    (!q||(d.name+d.desc+(d.kind||"")).toLowerCase().includes(q))&&
+    (!kf||d.kind===kf)&&
     (!g||d.grade===g)&&
     (!cf||(cf==="yes")===d.card)
   );
@@ -100,6 +105,7 @@ function render(){
       <div class="flags">
         <span class="flag ${d.card?"yes":"no"}">${d.card?"需绑卡":"免绑卡"}</span>
         <span class="flag ${d.realname?"yes":"no"}">${d.realname?"需实名":"免实名"}</span>
+        <span class="flag">${d.kind||""}</span>
         <span class="flag">${d.region}</span>
       </div>
       ${d.deadline?`<div class="cd" data-dl="${d.deadline}">${cdText(d.deadline)}</div>`:""}
@@ -112,7 +118,7 @@ function render(){
     grid.appendChild(el);
   });
 }
-["q","grade","card","showExpired"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+["q","kind","grade","card","showExpired"].forEach(id=>document.getElementById(id).addEventListener("input",render));
 setInterval(()=>document.querySelectorAll(".cd").forEach(e=>{e.textContent=cdText(e.dataset.dl);e.classList.toggle("dead",e.textContent.includes("已过期"))}),1000);
 loadDeals();
 setInterval(loadDeals,5*60*1000);
