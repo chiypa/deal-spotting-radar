@@ -63,7 +63,7 @@ footer a{color:var(--acc);text-decoration:none}
   <div class="tabs" id="tabs"></div>
 </header>
 <main id="grid"></main>
-<footer>状态说明：已领 = 你已到手；可领 = 现在能去领；排队中 = 等名额；已放弃 = 你决定不要了。倒计时按北京时间（UTC+8）。已领/收藏保存在本机浏览器（localStorage），换设备不同步——安卓版再做云同步。<br>© Chengcei · Deal-Spotting Radar 羊毛雷达<br>YouTube：<a href="https://www.youtube.com/@Chengcei" target="_blank" rel="noopener">youtube.com/@Chengcei</a> · X：<a href="https://x.com/Chengcei_yt" target="_blank" rel="noopener">x.com/Chengcei_yt</a></footer>
+<footer>状态说明：可领 = 现在能去领；即将过期 = 抓紧；永久免费 = 长期免费档；已结束 = 窗口已关/已停用。倒计时按北京时间（UTC+8）。收藏保存在本机浏览器，换设备不同步。领取/购买前请以官网实时状态为准。<br>© Chengcei · Deal-Spotting Radar 羊毛雷达<br>YouTube：<a href="https://www.youtube.com/@Chengcei" target="_blank" rel="noopener">youtube.com/@Chengcei</a> · X：<a href="https://x.com/Chengcei_yt" target="_blank" rel="noopener">x.com/Chengcei_yt</a></footer>
 
 <script>
 let DEALS=[];
@@ -80,7 +80,7 @@ async function loadDeals(){
   }catch(e){document.getElementById("grid").innerHTML='<div class="empty">数据加载失败，请刷新重试（本地双击打开时浏览器可能拦截 deals.json，请用服务器地址访问）</div>';return;}
   render();
 }
-const CATS=["全部","今日可领","已领取","即将过期","永久免费","排队中","收藏"];
+const CATS=["全部","可领","即将过期","永久免费","已结束","收藏"];
 let cat="全部";
 const store=JSON.parse(localStorage.getItem("radar-state")||'{"claimed":{},"fav":{}}');
 const save=()=>localStorage.setItem("radar-state",JSON.stringify(store));
@@ -124,7 +124,6 @@ function render(){
       </div>
       ${d.deadline?`<div class="cd" data-dl="${d.deadline}">${cdText(d.deadline)}</div>`:""}
       <div class="actions">
-        <button class="act ${store.claimed[d.id]?"on":""}" data-a="claimed">${store.claimed[d.id]?"✓ 已领":"标记已领"}</button>
         <button class="act ${store.fav[d.id]?"on":""}" data-a="fav">${store.fav[d.id]?"★ 已收藏":"☆ 收藏"}</button>
         <a class="go" href="${d.url}" target="_blank" rel="noopener">去看看</a>
       </div>`;
