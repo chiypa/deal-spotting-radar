@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal-Spotting Radar · 羊毛雷达</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1e27;--line:#2a3040;--txt:#e8ecf3;--mut:#93a0b4;--acc:#4da3ff;--ok:#2ecc71;--warn:#ffb020;--bad:#ff5c5c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:20px;max-width:1100px;margin:auto}
+h1{margin:0;font-size:26px}h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin-top:6px;font-size:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+input,select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+input{flex:1;min-width:180px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 16px;cursor:pointer;font-size:14px}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:1100px;margin:auto;padding:6px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.grade{font-weight:800;padding:2px 10px;border-radius:6px;color:#000}
+.gS{background:#ffd54d}.gA{background:#7ee787}.gB{background:#79c0ff}.gC{background:#a5a5a5}
+.status{font-size:12px;color:var(--mut)}
+h2{margin:0;font-size:17px}
+.desc{color:var(--mut);font-size:13.5px;line-height:1.55;flex:1}
+.flags{display:flex;gap:6px;flex-wrap:wrap}
+.flag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mut)}
+.flag.no{color:var(--ok);border-color:#1f4d33}.flag.yes{color:var(--warn);border-color:#5c4712}
+.cd{font-size:13px;color:var(--warn);font-variant-numeric:tabular-nums}
+.cd.dead{color:var(--bad)}
+.actions{display:flex;gap:8px}
+button.act{flex:1;background:#232a38;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px;cursor:pointer;font-size:13.5px}
+button.act.on{background:var(--acc);color:#fff}
+a.go{flex:1;text-align:center;background:var(--acc);color:#fff;border-radius:9px;padding:8px;text-decoration:none;font-size:13.5px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 0}
+footer{max-width:1100px;margin:auto;padding:0 20px 30px;color:var(--mut);font-size:12.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛰️ Deal-Spotting <span>Radar</span> · 羊毛雷达</h1>
+  <div class="sub">全品类免费资源，只收真免费：免绑卡优先，积分攒流量类、违法内容一律不收。<span id="updated"></span> <span id="expiredInfo"></span></div>
+  <div class="bar">
+    <input id="q" placeholder="搜索：Epic / Photon / eSIM…">
+    <select id="grade"><option value="">全部分级</option><option>S</option><option>A</option><option>B</option><option>C</option></select>
+    <label style="align-self:center;font-size:13px;color:var(--mut)"><input type="checkbox" id="showExpired" style="flex:none;min-width:0"> 显示已过期</label>
+    <select id="card"><option value="">绑卡不限</option><option value="no">免绑卡</option><option value="yes">需绑卡</option></select>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main id="grid"></main>
+<footer>状态说明：已领 = 你已到手；可领 = 现在能去领；排队中 = 等名额；已放弃 = 你决定不要了。倒计时按北京时间（UTC+8）。已领/收藏保存在本机浏览器（localStorage），换设备不同步——安卓版再做云同步。</footer>
+
+<script>
+let DEALS=[];
+async function loadDeals(){
+  try{
+    const r=await fetch("deals.json?t="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache"}});
+    if(!r.ok)throw new Error(r.status);
+    const data=await r.json();
+    DEALS=Array.isArray(data)?data:(data.deals||[]);
+    document.getElementById("updated").textContent=data.updated_at?("数据更新于 "+data.updated_at.replace("T"," ").slice(0,16)):"";
+  }catch(e){document.getElementById("grid").innerHTML='<div class="empty">数据加载失败，请刷新重试（本地双击打开时浏览器可能拦截 deals.json，请用服务器地址访问）</div>';return;}
+  render();
+}
+const CATS=["全部","今日可领","已领取","即将过期","永久免费","排队中","收藏"];
+let cat="全部";
+const store=JSON.parse(localStorage.getItem("radar-state")||'{"claimed":{},"fav":{}}');
+const save=()=>localStorage.setItem("radar-state",JSON.stringify(store));
+const tabs=document.getElementById("tabs");
+CATS.forEach(c=>{const b=document.createElement("button");b.className="tab"+(c===cat?" on":"");b.textContent=c;b.onclick=()=>{cat=c;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.textContent===c));render()};tabs.appendChild(b)});
+function cdText(d){
+  if(!d)return"";
+  const ms=new Date(d)-Date.now();
+  if(ms<=0)return"⏰ 已过期";
+  const s=Math.floor(ms/1000),dd=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;
+  return"⏳ 还剩 "+(dd?dd+"天 ":"")+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0");
+}
+function render(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const g=document.getElementById("grade").value, cf=document.getElementById("card").value;
+  const now=Date.now();
+  const expiredCount=DEALS.filter(d=>d.deadline&&new Date(d.deadline)<=now).length;
+  document.getElementById("expiredInfo").textContent=expiredCount?("· 已自动隐藏过期 "+expiredCount+" 条"):"";
+  const showExpired=document.getElementById("showExpired").checked;
+  const list=DEALS.filter(d=>
+    (showExpired||!d.deadline||new Date(d.deadline)>now)&&
+    (cat==="全部"||(cat==="收藏"?store.fav[d.id]:d.cat===cat))&&
+    (!q||(d.name+d.desc).toLowerCase().includes(q))&&
+    (!g||d.grade===g)&&
+    (!cf||(cf==="yes")===d.card)
+  );
+  const grid=document.getElementById("grid");
+  grid.innerHTML=list.length?"":'<div class="empty">没有符合的，换个筛选试试</div>';
+  list.forEach(d=>{
+    const el=document.createElement("div");el.className="card";
+    el.innerHTML=`<div class="top"><span class="grade g${d.grade}">${d.grade}级</span><span class="status">${d.deadline&&new Date(d.deadline)<=Date.now()?"已过期 · ":""}${d.status}</span></div>
+      <h2>${d.name}</h2><div class="desc">${d.desc}</div>
+      <div class="flags">
+        <span class="flag ${d.card?"yes":"no"}">${d.card?"需绑卡":"免绑卡"}</span>
+        <span class="flag ${d.realname?"yes":"no"}">${d.realname?"需实名":"免实名"}</span>
+        <span class="flag">${d.region}</span>
+      </div>
+      ${d.deadline?`<div class="cd" data-dl="${d.deadline}">${cdText(d.deadline)}</div>`:""}
+      <div class="actions">
+        <button class="act ${store.claimed[d.id]?"on":""}" data-a="claimed">${store.claimed[d.id]?"✓ 已领":"标记已领"}</button>
+        <button class="act ${store.fav[d.id]?"on":""}" data-a="fav">${store.fav[d.id]?"★ 已收藏":"☆ 收藏"}</button>
+        <a class="go" href="${d.url}" target="_blank" rel="noopener">去看看</a>
+      </div>`;
+    el.querySelectorAll("button.act").forEach(b=>b.onclick=()=>{const k=b.dataset.a;store[k][d.id]=!store[k][d.id];save();render()});
+    grid.appendChild(el);
+  });
+}
+["q","grade","card","showExpired"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+setInterval(()=>document.querySelectorAll(".cd").forEach(e=>{e.textContent=cdText(e.dataset.dl);e.classList.toggle("dead",e.textContent.includes("已过期"))}),1000);
+loadDeals();
+setInterval(loadDeals,5*60*1000);
+</script>
+</body>
+</html>
