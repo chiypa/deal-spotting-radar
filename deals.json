@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T06:03:48.411628+08:00",
+  "updated_at": "2027-01-01T05:51:36.485006+08:00",
   "note": "全品类免费+低成本，只收真免费/明码低价，违法不收；积分攒流量类不收",
   "deals": [
     {
@@ -531,36 +531,20 @@
       "price": "$2/月"
     },
     {
-      "id": "epic-auto-[]",
-      "name": "Epic 免费《Mystery Game 16 - Holiday Sale 2026》",
+      "id": "epic-auto-payday-3",
+      "name": "Epic 免费《PAYDAY 3》",
       "grade": "S",
-      "cat": "即将过期",
-      "status": "即将开始",
+      "cat": "今日可领",
+      "status": "可领取",
       "deadline": "2027-01-07T16:00:00.000+00:00",
       "card": false,
       "realname": false,
       "region": "国区可领",
-      "desc": "Mystery Game 16 - Holiday Sale 2026",
-      "url": "https://store.epicgames.com/p/[]",
+      "desc": "PAYDAY 3",
+      "url": "https://store.epicgames.com/p/payday-3",
       "kind": "游戏",
       "source": "Epic API",
-      "fetched_at": "2026-12-31T06:03:48.411628+08:00"
-    },
-    {
-      "id": "epic-auto-another-crabs-treasure-643c46",
-      "name": "Epic 免费《Another Crab's Treasure》",
-      "grade": "S",
-      "cat": "今日可领",
-      "status": "可领取",
-      "deadline": "2026-12-31T16:00:00.000+00:00",
-      "card": false,
-      "realname": false,
-      "region": "国区可领",
-      "desc": "Another Crab's Treasure",
-      "url": "https://store.epicgames.com/p/another-crabs-treasure-643c46",
-      "kind": "游戏",
-      "source": "Epic API",
-      "fetched_at": "2026-12-31T06:03:48.411628+08:00"
+      "fetched_at": "2027-01-01T05:51:36.485006+08:00"
     },
     {
       "id": "gh-luobinger-perkradar",
@@ -576,7 +560,7 @@
       "url": "https://github.com/luobinger/PerkRadar/releases/tag/v0.1.0",
       "kind": "AI工具",
       "source": "GitHub Release",
-      "fetched_at": "2026-12-31T06:03:48.411628+08:00"
+      "fetched_at": "2027-01-01T05:51:36.485006+08:00"
     }
   ]
 }
